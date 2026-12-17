@@ -1,11 +1,25 @@
+
 FROM maven:3.9-eclipse-temurin-21 AS build
+
 WORKDIR /app
+
 COPY pom.xml .
-COPY src ./src
+COPY . .
+
+RUN if [ ! -f src/main/java/com/quizforge/QuizApp.java ]; then \
+    mkdir -p src/main/java/com/quizforge && \
+    cp QuizApp.java src/main/java/com/quizforge/QuizApp.java; \
+    fi
+
 RUN mvn -B clean package -DskipTests
 
 FROM eclipse-temurin:21-jre
+
 WORKDIR /app
-COPY --from=build /app/target/quizforge.jar /app/quizforge.jar
-EXPOSE 80
-CMD ["sh", "-c", "java -Dserver.port=${PORT:-80} -jar /app/quizforge.jar"]
+
+COPY --from=build /app/target/quizforge.jar app.jar
+
+EXPOSE 8080
+
+CMD ["sh", "-c", "java -Dserver.port=${PORT:-8080} -jar app.jar"]
+
